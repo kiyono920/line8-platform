@@ -134,16 +134,18 @@ if page == "① 数据管理":
     with tabs[0]:
         df = con.execute("SELECT * FROM station_day ORDER BY date, station").fetchdf()
         st.caption(f"station_day · {len(df):,} 行（29 站 × 23 天）")
-        st.dataframe(df.head(200), width="stretch", hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True, height=520)
         download(df, "站点日客流", "dl1", "xlsx")
     with tabs[1]:
         df = con.execute("SELECT * FROM hour_profile ORDER BY date, station, hr").fetchdf()
         st.caption(f"hour_profile · {len(df):,} 行（29 站 × 24 小时 × 23 天）")
-        st.dataframe(df.head(200), width="stretch", hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True, height=520)
+        download(df, "分时客流", "dl_hour", "xlsx")
     with tabs[2]:
         df = con.execute("SELECT * FROM od_day ORDER BY date").fetchdf()
         st.caption(f"od_day · {len(df):,} 行（线内 OD 对 × 日期）")
-        st.dataframe(df.head(200), width="stretch", hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True, height=520)
+        download(df, "OD日矩阵", "dl_od", "xlsx")
     with tabs[3]:
         st.caption("trips · 350.4 万条线内完整行程（进站、出站时刻与行程时长；卡号已脱敏）")
         df = con.execute("SELECT * FROM trips LIMIT 200").fetchdf()
