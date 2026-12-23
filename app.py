@@ -304,7 +304,8 @@ elif page == "⑤ 客流热力图":
 
     kind = st.radio("日类型（站点×时段）", ["工作日", "普通周末", "清明假期"], horizontal=True)
     rows = C.station_hour_matrix(kind)
-    piv = rows.pivot_table(index="站名", columns="hr", values="进站量", aggfunc="sum")
+    piv = rows.pivot_table(index="站名", columns="hr", values="进站量", aggfunc="sum").fillna(0)
+    piv = piv.reindex(columns=range(24), fill_value=0)
     order = [s for s in C.STATIONS if s in piv.index]
     piv = piv.loc[order]
     fig = go.Figure(go.Heatmap(z=piv.values, x=[f"{h}" for h in piv.columns], y=piv.index,
@@ -322,7 +323,7 @@ elif page == "⑤ 客流热力图":
         SELECT date, hr, SUM(entries) AS 进站量 FROM hour_profile
         GROUP BY date, hr ORDER BY date, hr
     """).fetchdf()
-    p2 = d2.pivot_table(index="date", columns="hr", values="进站量")
+    p2 = d2.pivot_table(index="date", columns="hr", values="进站量").fillna(0).reindex(columns=range(24), fill_value=0)
     fig2 = go.Figure(go.Heatmap(z=p2.values, x=[f"{h}" for h in p2.columns], y=p2.index,
                                 colorscale="YlOrRd", colorbar=dict(title="人次")))
     fig2.update_layout(title="23 天 × 24 小时 全线进站热力图", height=620,
